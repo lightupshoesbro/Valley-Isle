@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Native Isle</title>
+<meta name="description" content="Raise, breed and battle the native bugs of Southern California on your own island reserve.">
+<meta name="theme-color" content="#2f7d4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Native Isle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="island"></canvas>
+<div id="wxfx"></div>
+<div id="flash"></div>
+<div id="bubbles"></div>
+
+<!-- top HUD -->
+<header id="hud">
+  <button id="hMe" class="hme" aria-label="Profile and settings"><span class="lvb"><b id="hLv">1</b></span><span class="xpw"><i id="hXp" class="xpr"></i></span></button>
+  <div class="res">
+    <button id="hCoins" class="pill coin"><i>🪙</i><b>0</b><em>+</em></button>
+    <button id="hAmber" class="pill amber"><i>🟠</i><b>0</b></button>
+    <button id="hWater" class="pill water"><i>💧</i><b>0</b></button>
+  </div>
+  <button id="hFood" class="pill food"></button>
+  <button id="wxBtn" class="wxbtn"></button>
+</header>
+
+<!-- left rail: live features -->
+<nav id="rail" class="rail left">
+  <button id="rEvent" class="rb ev hidden"><span>❄️</span><b>Event</b><small></small></button>
+  <button id="rIsle" class="rb isle"><span>🦋</span><b>Island</b></button>
+  <button id="rTitan" class="rb titan"><span>👑</span><b>Titans</b><small></small></button>
+  <button id="rTrail" class="rb trail"><span>🥾</span><b>Trail</b></button>
+  <button id="rCh" class="rb ch"><span>🎯</span><b>Goals</b></button>
+  <button id="rGift" class="rb gift"><span>🎁</span><b>Gift</b></button>
+</nav>
+
+<!-- right rail -->
+<nav id="srail" class="rail right">
+  <button id="sShop" class="rb shop"><span>🛒</span><b>Shop</b></button>
+  <button id="sDex" class="rb dex"><span>📖</span><b>Guide</b></button>
+  <button id="sPlants" class="rb plants"><span>🌱</span><b>Plants</b></button>
+  <button id="sZoomIn" class="rb zm" aria-label="Zoom in"><span>＋</span></button>
+  <button id="sZoomOut" class="rb zm" aria-label="Zoom out"><span>－</span></button>
+</nav>
+
+<!-- bottom dock -->
+<nav id="dock">
+  <button id="dBuild"><span>🔨</span><b>Build</b></button>
+  <button id="dBugs"><span>🐞</span><b>Bugs</b></button>
+  <button id="dBattle" class="big"><span>⚔️</span><b>Battle</b></button>
+  <button id="dBreed"><span>💞</span><b>Breed</b></button>
+  <button id="dHatch"><span>🥚</span><b>Hatch</b></button>
+</nav>
+
+<!-- placement bar -->
+<div id="placebar" class="hidden">
+  <p id="placeName">Place building</p>
+  <small>Drag to move it. Tap ✓ to build here.</small>
+  <div class="row"><button id="placeNo" class="btn round no">✕</button><button id="placeOk" class="btn round ok">✓</button></div>
+</div>
+
+<!-- sheet -->
+<section id="sheet" class="sheet hidden">
+  <div class="shead">
+    <button id="sheetBack" class="sbtn" aria-label="Back">‹</button>
+    <h2 id="sheetTitle"></h2>
+    <button id="sheetClose" class="sbtn" aria-label="Close">✕</button>
+  </div>
+  <div id="sheetBody" class="sbody"></div>
+</section>
+
+<!-- battle -->
+<section id="battle" class="hidden">
+  <div class="bstage">
+    <canvas id="bbg"></canvas>
+    <canvas id="b3d"></canvas>
+    <canvas id="bfx"></canvas>
+    <div id="bfloats"></div>
+    <div id="btitle"></div>
+    <div id="bhudA" class="bhud a"></div>
+    <div id="bhudB" class="bhud b"></div>
+    <div id="blog"></div>
+  </div>
+  <div class="bctl">
+    <div id="bmoves"></div>
+    <div class="bside">
+      <button id="bswap" class="bbtn">🔄<small>Swap</small></button>
+      <button id="bspeed" class="bbtn">⏩<small>Speed</small></button>
+      <button id="bflee" class="bbtn">🏳️<small>Flee</small></button>
+    </div>
+  </div>
+  <div id="bpick" class="hidden"></div>
+  <div id="bresult" class="hidden"></div>
+</section>
+
+<div id="mini" class="hidden"></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toasts"></div>
+
+<!-- tutorial -->
+<div id="tut" class="hidden"><div class="tutg"><svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="22" fill="#f0c9a0"/><path d="M8 30 Q32 6 56 30 Z" fill="#6b5a3a"/><rect x="4" y="27" width="56" height="6" rx="3" fill="#5a4a2a"/><circle cx="24" cy="38" r="3" fill="#2a2a2a"/><circle cx="40" cy="38" r="3" fill="#2a2a2a"/><path d="M25 47 Q32 52 39 47" stroke="#8a4a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div><div class="tutb"><b>Ranger Lupe</b><p id="tutText"></p></div></div>
+<div id="hand" class="hidden">👆</div>
+
+<div id="loading">
+  <div class="logo"><span class="lb">🐞</span><h1>Native Isle</h1><p>Bugs of Southern California</p></div>
+  <div class="lbar"><i></i></div>
+  <small>Waking up the bugs…</small>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="data.js"></script>
+<script src="defs.js"></script>
+<script src="bug3d.js"></script>
+<script src="plant3d.js"></script>
+<script src="core.js"></script>
+<script src="sprites.js"></script>
+<script src="backdrops.js"></script>
+<script src="island.js"></script>
+<script src="battle.js"></script>
+<script src="ui.js"></script>
+<script src="minigames.js"></script>
+<script src="ui2.js"></script>
+</body>
+</html>
