@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><body style="margin:0;background:#dfe9d4;font:11px sans-serif">
+<div id="g" style="display:grid;grid-template-columns:repeat(6,200px)"></div>
+<script src="../data.js"></script><script src="../art/kit.js"></script><script src="../art/orth_beetle.js"></script><script src="../art/more.js"></script><script src="../art/arach.js"></script><script src="../art/lep.js"></script><script src="../art/plants.js"></script><script src="../art/groups.js"></script><script src="../art/groups2.js"></script><script src="../art/groups3.js"></script><script src="../art/groups4.js"></script><script src="../art/index.js"></script>
+<script>
+const B=window.NI_DATA.bugs; const q=new URLSearchParams(location.search); const S=+(q.get('s')||200);
+document.getElementById('g').style.gridTemplateColumns=`repeat(${q.get('c')||6},${S}px)`;
+let list=B; if(q.get('ty')) list=list.filter(b=>q.get('ty').split(',').includes(b.ty)); if(q.get('gk')) list=list.filter(b=>q.get('gk').split(',').includes(b.gk)); if(q.get('names')) list=list.filter(b=>q.get('names').split(',').some(n=>b.n.toLowerCase().includes(n)));
+if(q.get('one')){const seen=new Set(); list=list.filter(b=>!seen.has(b.gk)&&seen.add(b.gk))}
+const page=+(q.get('p')||0), per=+(q.get('n')||48); list=list.slice(page*per,page*per+per);
+if(q.get('plants')){ let P=window.NI_DATA.plants; P=P.slice(page*per,page*per+per); for(const p of P){const d=document.createElement('div');d.style.cssText=`width:${S}px;height:${S+12}px;position:relative`;const c=document.createElement('canvas');c.width=c.height=S;try{c.getContext('2d').drawImage(NIA.drawPlant(p,null),0,0,S,S)}catch(e){d.style.background='red';console.error(p.n,e.stack)}d.appendChild(c);const t=document.createElement('div');t.textContent=p.n;t.style.cssText='position:absolute;bottom:0;left:2px';d.appendChild(t);document.getElementById('g').appendChild(d)} }
+else for(const b of list){const d=document.createElement('div');d.style.cssText=`width:${S}px;height:${S+12}px;position:relative`;const c=document.createElement('canvas');c.width=c.height=S;try{const a=q.get('egg')?NIA.drawEgg(b,b.types.map((t,i)=>({c:['#c8642a','#5a8ac8','#7aa84a','#d8b040'][(b.id+i)%4]}))):NIA.drawBug(b).full;c.getContext('2d').drawImage(a,0,0,S,S)}catch(e){d.style.background='red';console.error(b.n,e.stack)}d.appendChild(c);const t=document.createElement('div');t.textContent=b.n;t.style.cssText='position:absolute;bottom:0;left:2px';d.appendChild(t);document.getElementById('g').appendChild(d)}
+</script></body></html>

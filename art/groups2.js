@@ -1,0 +1,125 @@
+/* Native Isle art: recipes for bees, wasps, ants, flies, true bugs, hoppers, mantises, dragonflies and the small odd ones. */
+(function () {
+"use strict";
+const A = window.NIA3;
+Object.assign(A.GROUPS, {
+  /* ---- bees ---- */
+  Anthophora: { plan: "insect", kind: "bee", c: "#5a4a3a", th: "#7a6248", ab: "#3a3028", fuzzC: "#d8c8a8", fuzzTh: "#d8c09a", band: "rgba(230,220,200,.75)", nbands: 4, bandW: .05, eye: "#3a3a2a", face: "#e8d890", legHair: 1 },
+  Apidae: { plan: "insect", kind: "bee", c: "#4a3e30", th: "#8a6a40", ab: "#3e3428", fuzzC: "#c8b48a", fuzzTh: "#c8a060", band: "rgba(220,200,150,.7)", nbands: 4, bandW: .05, eye: "#3a3a2a" },
+  Diadasia: { plan: "insect", kind: "bee", c: "#6a5a44", th: "#a08860", ab: "#4a3e30", fuzzC: "#d8c8a0", fuzzTh: "#d8c090", band: "rgba(236,222,190,.85)", nbands: 4, bandW: .06, eye: "#3a3a2a", pollen: "#e8c040" },
+  Halictidae: { plan: "insect", kind: "bee", over: { fuzz: 0, hd: [172, 210, 214, 22, 20], th: [204, 262, 210, 30, 26], ab: [256, 370, 224, 28, 26] }, c: "#2e2a26", gloss: .5, band: "rgba(220,210,180,.8)", nbands: 4, bandW: .045, eye: "#2a2a22" },
+  Megachilidae: { plan: "insect", kind: "bee", over: { hd: [164, 212, 214, 28, 26], ab: [262, 384, 222, 32, 30], abNb: 2.6 }, c: "#2a2624", th: "#3a3430", ab: "#2a2624", fuzzC: "#9a8e80", band: "rgba(220,214,200,.8)", nbands: 4, bandW: .045, eye: "#2a2a22" },
+  Bombus: { plan: "insect", kind: "bumble", c: "#1e1c1a", th: "#1e1c1a", ab: "#1e1c1a", fuzzC: "#2a2622", fuzzTh: "#2a2622", band: "#e8c840", nbands: 2, bandW: .16, collar: "#e8c840", eye: "#1a1a1a" },
+  Xylocopa: { plan: "insect", kind: "bumble", over: { fuzz: 0, ab: [266, 404, 226, 40, 38] }, c: "#18161c", gloss: .75, wingC: "#3a2a4a", wingTint: "rgba(90,60,140,.35)", eye: "#141414" },
+  /* ---- wasps ---- */
+  Vespidae: { plan: "insect", kind: "wasp", c: "#2a2220", th: "#2a2220", ab: "#e8c030", head: "#e8c030", band: "#241e1c", nbands: 4, bandW: .08, face: "#f0d040", collar: "#e8c030", wingC: "#b08a50", eye: "#3a2a1a", leg: "#d8a830", sting: 1, gloss: .4 },
+  Crabronidae: { plan: "insect", kind: "wasp", c: "#2a2624", th: "#2a2624", ab: "#2a2624", band: "#e8d050", nbands: 4, bandW: .07, face: "#e8d050", eye: "#5a7a4a", leg: "#d8c050", gloss: .35 },
+  Pompilidae: { plan: "insect", kind: "wasp", over: { ab: [272, 418, 222, 30, 28], L: 96 }, c: "#1c1e2e", gloss: .7, wingC: "#c86a2a", wingTint: "rgba(220,110,40,.55)", antC: "#e08030", eye: "#141418", legK: 1.05 },
+  Scoliidae: { plan: "insect", kind: "wasp", over: { waist: 6, fuzz: 1 }, c: "#1c1a1a", th: "#1c1a1a", ab: "#c03a22", band: "#e8c83a", nbands: 2, bandW: .1, wingC: "#4a3a3a", fuzzC: "#3a2a24", fuzzTh: "#3a2a24", eye: "#141414" },
+  Sphecidae: { plan: "insect", kind: "thread", c: "#1e1c1c", ab: "#c86a2a", waistC: "#1e1c1c", wingC: "#b08a50", eye: "#2a2a22", gloss: .5 },
+  Mutillidae: { plan: "insect", kind: "velvet", c: "#2a1e18", th: "#c84a28", ab: "#c84a28", head: "#c84a28", fuzzC: "#e8642e", fuzzTh: "#e8642e", leg: "#2a1e18", eye: "#1a1414" },
+  Andricus: { plan: "insect", kind: "gall", c: "#6a3a22", th: "#5a321e", ab: "#7a4428", leg: "#a06a3a", wingC: "#e0e0e0", eye: "#2a1a10" },
+  Cynipidae: { plan: "insect", kind: "gall", c: "#7a4a28", th: "#6a3e22", ab: "#8a5430", leg: "#b07a40", eye: "#2a1a10" },
+  Tenthredinidae: { plan: "insect", kind: "sawfly", c: "#2a2420", ab: "#d8a030", leg: "#e0c070", face: "#e8e0c0", wingC: "#a09070", eye: "#1a1a1a" },
+  Formicidae: { plan: "insect", kind: "ant", c: "#3a2418", gloss: .55, eye: "#141010" },
+  Isoptera: { plan: "insect", kind: "termite", c: "#d8c0a0", head: "#a8683a", gloss: .2, eye: "#3a2a1a" },
+  /* ---- flies ---- */
+  Asilidae: { plan: "insect", kind: "robber", c: "#4a4034", th: "#5a4c38", ab: "#5a4a34", tip: "#e8b030", tipW: .3, beardC: "#f0dca0", eye: "#4a3a20", leg: "#3a2a20" },
+  Dolichopodidae: { plan: "insect", kind: "longleg", c: "#3a8a5a", th: "#3a8a5a", ab: "#2e7a5a", leg: "#b0a060", eye: "#8a3a22", wingC: "#d0d8d0" },
+  Bombyliidae: { plan: "insect", kind: "beefly", c: "#6a5434", fuzzC: "#e0c890", fuzzTh: "#e8d4a0", wingDark: "#3a2a1a", eye: "#3a2a1a", leg: "#4a3a2a" },
+  Tipuloidea: { plan: "insect", kind: "crane", c: "#7a6a50", th: "#8a7a5a", ab: "#9a8a60", leg: "#6a5a40", wingC: "#c8c0a8", eye: "#2a2a2a" },
+  Syrphidae: { plan: "insect", kind: "hover", c: "#2a2620", th: "#4a4430", ab: "#1e1c1a", band: "#e8c030", nbands: 3, bandW: .1, scutC: "#c0a040", eye: "#8a3a22", leg: "#d8a840", face: "#f0d860" },
+  Eupeodes: { plan: "insect", kind: "hover", c: "#2a2620", th: "#5a5030", ab: "#1c1a18", band: "#f0d040", nbands: 3, bandW: .11, eye: "#8a3a22", leg: "#d8b040", face: "#f0d860" },
+  Copestylum: { plan: "insect", kind: "hover", over: { ab: [268, 388, 224, 32, 30] }, c: "#3a3a3a", th: "#4a4a44", ab: "#3a3836", band: "rgba(230,230,220,.6)", nbands: 3, bandW: .05, eye: "#7a2a1e", leg: "#2a2622", face: "#e8e0c0" },
+  /* ---- true bugs, hoppers ---- */
+  Coreidae: { plan: "insect", kind: "truebug", c: "#5a3e28", wingC: "#5a3e28", memC: "#2a1e18", leaf: 1, leafC: "#5a3e28", eye: "#2a1a10", wingStripe: "rgba(236,226,200,.8)" },
+  Lygaeidae: { plan: "insect", kind: "truebug", over: { ab: [258, 412, 226, 24, 22] }, c: "#e0582a", th: "#e0582a", head: "#1c1a1a", wingC: "#e0582a", memC: "#1c1a1a", wingMark: "#1c1a1a", leg: "#1c1a1a", eye: "#1c1a1a", antC: "#1c1a1a" },
+  Reduviidae: { plan: "insect", kind: "assassin", c: "#6a5034", wingC: "#6a5034", memC: "#3a2a20", eye: "#2a1a14", leg: "#7a5a3a" },
+  Rhopalidae: { plan: "insect", kind: "truebug", c: "#2a2420", th: "#2a2420", wingC: "#2a2420", memC: "#1a1614", thRim: "#d8402a", wingStripe: "#d8402a", eye: "#2a1a14" },
+  Pentatomidae: { plan: "insect", kind: "shield", c: "#8a7a54", wingC: "#8a7a54", memC: "#4a3e2e", eye: "#2a2018" },
+  Chlorochroa: { plan: "insect", kind: "shield", c: "#5a8a3a", wingC: "#5a8a3a", memC: "#3a4a2a", scutTip: "#e8d880", eye: "#2a2018" },
+  Cicadellidae: { plan: "insect", kind: "hopper", c: "#8ab04a", wingC: "#8ab04a", eye: "#3a3a2a" },
+  Membracidae: { plan: "insect", kind: "hopper", over: { pro: [196, 300, 214, 50, 18] }, c: "#6a8a3a", wingC: "#6a8a3a", eye: "#3a2a1a" },
+  Cicadidae: { plan: "insect", kind: "cicada", c: "#3a3428", th: "#4a4030", ab: "#3a3026", wingC: "#e0e4d8", veinC: "#8a6a3a", eye: "#6a4a2a", leg: "#6a5a40" },
+  Gerridae: { plan: "insect", kind: "strider", c: "#2a2a26", leg: "#3a3a34", eye: "#1a1a18" },
+  Belostomatidae: { plan: "insect", kind: "waterbug", c: "#6a5434", wingC: "#6a5434", memC: "#4a3a28", eye: "#2a1a10" },
+  Gelastocoridae: { plan: "insect", kind: "toad", c: "#7a6a52", wingC: "#7a6a52", memC: "#5a4a3a", eye: "#4a3a2a", leg: "#7a6a52" },
+  /* ---- lacewings and kin ---- */
+  Chrysopidae: { plan: "insect", kind: "lace", c: "#8ac85a", eye: "#c89a2a", veinC: "#5aa04a" },
+  Myrmeleontidae: { plan: "insect", kind: "antlion", c: "#4a4034", veinC: "#4a4034", wingSpots: 1, eye: "#2a2a22", wingDots: "rgba(60,50,40,.6)" },
+  Raphidiidae: { plan: "insect", kind: "snakefly", c: "#2a2420", ab: "#3a302a", veinC: "#3a3028", eye: "#2a2a22" },
+  /* ---- mantises, odonates ---- */
+  Mantidae: { plan: "mantis", c: "#8aa05a", wing: "#9ab068", eye: "#7a8a4a" },
+  Amelidae: { plan: "mantis", ground: 1, c: "#8a7a5a", eye: "#5a4a3a" },
+  Coenagrionidae: { plan: "odonata", dam: 1, c: "#4aa0d8", th: "#4aa0d8", ab: "#4aa0d8", ring: "#1a1a1e", thStripe: "#1a1a1e", eye: "#2a5a8a", head: "#2a4a6a" },
+  Aeshnidae: { plan: "odonata", c: "#5aa04a", th: "#5aa04a", ab: "#3a7ab8", ring: "#2a2a30", eye: "#3a6a8a", head: "#5aa04a" },
+  Libellulidae: { plan: "odonata", c: "#d84a2a", th: "#a8442a", ab: "#d84a2a", ring: "#8a2a1a", eye: "#8a3a2a", head: "#a8442a" },
+  /* ---- other small creatures ---- */
+  Trichoniscidae: { plan: "isopod", c: "#e8c8b0" },
+  Scolopendridae: { plan: "centipede", c: "#c88a3a", head: "#3a2a1e", band: "rgba(40,30,24,.9)", leg: "#e8c050" },
+  Collembola: { plan: "springtail", c: "#c8a050", spots: "rgba(80,50,30,.6)" },
+  Aceria: { plan: "mite", c: "#f0e2c8" },
+  Dactylopiidae: { plan: "scale" },
+});
+A.SPEC.push(
+  /* bees */
+  [/carpenter bee/i, { gk: "Apidae", kind: "bee", c: "#1e1c22", th: "#1e1c22", ab: "#1e1c22", gloss: .7, fuzzC: "#3a3640", fuzzTh: "#3a3640", band: null }],
+  [/squash bee/i, { th: "#b08a50", ab: "#3e3026", band: "rgba(240,220,170,.9)" }],
+  [/longhorn bee/i, { antLong: 1, th: "#a08a60", band: "rgba(230,220,190,.9)" }],
+  [/centris/i, { th: "#8a8a6a", ab: "#c86a2a", band: null, eye: "#4a6a3a" }],
+  [/habropoda/i, { th: "#3a3430", ab: "#2a2624", fuzzTh: "#9a8e80", band: null }],
+  [/digger-cuckoo/i, { c: "#2a2624", th: "#2a2624", ab: "#2a2624", fuzzC: "#3a3632", fuzzTh: "#3a3632", band: "rgba(240,240,240,.95)", nbands: 3, abSpots: "rgba(240,240,240,.9)" }],
+  [/peridot sweat/i, { c: "#3a8a5a", th: "#3a8a5a", head: "#3a8a5a", ab: "#2a5a4a", gloss: .7, band: "rgba(180,230,190,.5)" }],
+  [/honey-tailed/i, { ab: "#c88a3a", band: "rgba(250,230,160,.9)" }],
+  [/silver-tailed/i, { tip: "rgba(230,230,226,.95)", tipW: .3 }], [/rotund-resin/i, { c: "#1c1c22", gloss: .65, band: null }], [/mason bee/i, { c: "#2a3a5a", th: "#2a3a5a", ab: "#2a3a5a", head: "#2a3a5a", gloss: .7, band: null, fuzzC: "#8a8a8a" }],
+  [/yellow-faced bumble/i, { face: "#e8c840", fuzzTh: "#e8c840", collar: null, band: "#e8c840", nbands: 1 }],
+  [/crotch/i, { band: "#e8a030", tip: "#c84a22", tipW: .2 }], [/black-tailed/i, { tip: "#1a1818", tipW: .2, band: "#e8a030", nbands: 1, tip2: 1 }], [/sonoran bumble/i, { band: "#e8c840", nbands: 3 }],
+  [/valley carpenter/i, { gk: "Xylocopa", c: "#18161c" }], [/horse-fly carpenter/i, { c: "#d8a840", th: "#d8a840", ab: "#c89a3a", gloss: .3, wingC: "#b09a70", wingTint: null, over: { fuzz: 2 }, fuzzC: "#e8c060", fuzzTh: "#e8c060", eye: "#4a6a3a" }],
+  /* wasps */
+  [/golden paper wasp/i, { c: "#7a4a22", th: "#7a4a22", ab: "#c88a30", band: "#e8c840", nbands: 3, bandW: .05, head: "#9a5a28", thMark: null }],
+  [/little paper wasp/i, { c: "#8a5a28", th: "#8a5a28", ab: "#9a6a30", band: "#e8c840", nbands: 3, bandW: .04, thMark: null }],
+  [/mason wasp|euodynerus|potter wasp/i, { c: "#1c1a1a", th: "#1c1a1a", ab: "#1c1a1a", head: "#1c1a1a", band: "#f0e070", nbands: 2, bandW: .05, thMark: null, face: "#f0e070", leg: "#1c1a1a", wingC: "#6a5a4a" }],
+  [/sand wasp|bicyrtes/i, { band: "#e8e8a0", nbands: 4, bandW: .06, eye: "#7ab0a0" }], [/cicada-killer/i, { over: { ab: [276, 428, 222, 34, 32] }, c: "#3a2a20", th: "#7a4a22", ab: "#2a2220", band: "#e8d050", nbands: 3, wingC: "#c89a50" }],
+  [/dryudella/i, { ab: "#1e2a4a", band: "rgba(120,170,220,.6)", nbands: 3, gloss: .7 }], [/tachytes/i, { fuzzC: "#d8c890", band: "rgba(220,210,160,.8)" }], [/cerceris/i, { band: "#f0d850", nbands: 3, bandW: .09 }],
+  [/thisbe/i, { wingC: "#2a2a3a", wingTint: "rgba(40,40,60,.6)" }], [/red-tailed spider/i, { ab: "#c83a22", wingC: "#2a2a30", wingTint: "rgba(30,30,40,.5)", antC: "#1c1a1a" }],
+  [/golden digger/i, { kind: "wasp", over: { waist: 26 }, c: "#2a2420", ab: "#c86a2a", th: "#2a2420", fuzzTh: "#e8c060", tip: "#1c1a1a", tipW: .25 }], [/mud-dauber/i, { ab: "#1e1c1c", leg: "#e8d050", thMark: "rgba(240,210,60,.95)" }],
+  [/steel-blue/i, { kind: "wasp", c: "#1e2a4a", ab: "#1e2a4a", waistC: "#1e2a4a", gloss: .8, wingC: "#3a3a5a" }], [/grass-carrying/i, { c: "#2a2420", ab: "#c84a2a" }], [/prionyx/i, { ab: "#c86a2a", tip: "#1e1c1c", tipW: .3 }],
+  [/sphaeropthalma/i, { th: "#d89a50", ab: "#d89a50", head: "#d89a50", fuzzC: "#f0c070", fuzzTh: "#f0c070", leg: "#c08a40", over: { wing: "fold", fuzz: 2 }, eye: "#2a1a10" }], [/pseudomethoca/i, { th: "#c83a22", ab: "#1e1a18", fuzzC: "#2a1e18", band: "#e8e0d0", nbands: 2 }],
+  [/red cone gall/i, { c: "#5a2a1a" }], [/yellow wig/i, { c: "#8a5a28" }], [/apple gall/i, { gk: "Cynipidae", c: "#6a3a1e" }], [/jumping gall/i, { c: "#3a2a1e" }],
+  [/willow apple gall|redgall/i, { ab: "#2a2420", head: "#2a2420", th: "#2a2420", leg: "#e8d890", face: "#e8e0c0" }], [/fenusella/i, { ab: "#2a2420", leg: "#e8e0c0" }],
+  [/velvety tree ant/i, { c: "#1e1a1a", th: "#c84a2a", petC: "#c84a2a" }], [/pyramid ant/i, { c: "#c86a3a", ab: "#2a1e1a" }], [/fire ant/i, { c: "#c8642a", ab: "#2a1a14" }],
+  [/big-headed/i, { c: "#a86a3a", over: { hd: [138, 214, 228, 34, 28] } }], [/harvester ant/i, { c: "#8a3a1e", beard: 1, beardC: "#d8b890" }],
+  [/drywood termite/i, { c: "#c8a070", head: "#c8743a" }], [/subterranean termite/i, { c: "#efe6d4", head: "#c89a50" }], [/dampwood termite/i, { c: "#c89a60", head: "#8a4a22", over: { hd: [154, 214, 238, 26, 22] } }],
+  /* flies */
+  [/southern pixie/i, { c: "#2a2a2a", ab: "#2a2a2a", tip: null, over: { ab: [266, 372, 222, 20, 18], L: 60 } }],
+  [/tachytrechus/i, { c: "#8a8a70", th: "#8a8a70", ab: "#8a8a70", wingC: "#d8d8d0" }],
+  [/greater bee fly|bombylius/i, { wingDark: "#3a2a1a" }], [/poecilanthrax|villa|xenox|nyia/i, { c: "#2a2420", fuzzC: "#e8c890", fuzzTh: "#c89a50", band: "rgba(240,220,170,.85)", over: { bands: 1, proboscis: 8 } }],
+  [/tiger crane/i, { th: "#d8b040", ab: "#e8c040", band: "#2a2420", over: { bands: 1 }, nbands: 5, bandW: .05 }],
+  [/drone fly/i, { th: "#4a3a2a", ab: "#2a2420", band: "#e88a30", nbands: 2, bandW: .14, fuzzTh: "#e8c060", over: { fuzz: 1 } }], [/plushback/i, { over: { fuzz: 1 }, fuzzC: "#e8c060", band: "#e8c040" }],
+  [/streaktail|calligrapher/i, { over: { ab: [268, 420, 222, 18, 16] }, band: "#f0d850", nbands: 4 }], [/grass skimmer/i, { over: { ab: [268, 420, 222, 16, 14] } }], [/globetail/i, { over: { ab: [268, 360, 226, 26, 26] } }],
+  [/four-speckled/i, { band: null, abSpots: "#f0d850" }], [/smoothwing/i, { band: "rgba(240,240,230,.9)" }],
+  [/mexican cactus fly/i, { c: "#2a2a2a", ab: "#2a2a2a", band: "rgba(230,230,230,.9)", nbands: 3 }], [/purple bromeliad/i, { th: "#3a2a4a", ab: "#4a2a5a", gloss: .7, band: null }],
+  /* true bugs */
+  [/leptoglossus zonatus/i, { c: "#6a4a30", thStripe: "#e8b040" }], [/leaf-footed cactus/i, { c: "#2a2a2a", wingC: "#2a2a2a", leafC: "#2a2a2a", leg: "#2a2a2a", antC: "#e8702a", ab: "#2a2a2a", wingStripe: "rgba(232,112,42,.9)", collar: "#e8702a" }],
+  [/squash bug/i, { c: "#5a4a3a", wingC: "#5a4a3a", leaf: 0 }], [/catorhintha/i, { c: "#7a5a3a", leaf: 0 }],
+  [/small milkweed/i, { wingMark: "#1c1a1a", wingStripe: "#e8e0d0", memC: "#2a2222" }], [/sycamore seed/i, { c: "#8a6a4a", th: "#8a6a4a", wingC: "#8a6a4a", head: "#6a4a30", wingMark: null, leg: "#6a4a30" }],
+  [/blood-colored/i, { c: "#c82a22", wingC: "#c82a22", th: "#c82a22" }], [/melanopleurus/i, { c: "#2a2222", wingC: "#2a2222", th: "#d8402a", wingMark: null, wingStripe: "#d8402a" }], [/white-crossed/i, { c: "#2a2420", th: "#2a2420", wingC: "#2a2420", wingMark: "#f0e8d8", memC: "#2a2420" }],
+  [/leafhopper assassin|zelus/i, { c: "#8ab04a", wingC: "#8ab04a", leg: "#8ab04a", memC: "#5a7a3a" }], [/emesaya|stenolemus/i, { over: { L: 130, ab: [262, 470, 226, 10, 10], pro: [204, 268, 220, 12, 10] }, c: "#8a7a5a", wingC: "#8a7a5a" }],
+  [/boxelder/i, { thRim: "#d8402a" }], [/harmostes/i, { c: "#b8a070", th: "#b8a070", wingC: "#c8b080", memC: "#8a7a5a", thRim: null, wingStripe: null }],
+  [/pellaea|green stink|uhler|say/i, { c: "#5a8a3a", wingC: "#5a8a3a" }], [/conchuela/i, { c: "#5a4a3a", wingC: "#5a4a3a", scutTip: "#e8702a", thRim: null }], [/four-humped|brochymena/i, { c: "#7a6a52", wingC: "#7a6a52" }],
+  [/green burgundy/i, { c: "#4a7a3a", wingC: "#7a2a2a", scutC: "#4a7a3a" }], [/red-shouldered stink/i, { c: "#6a8a3a", wingC: "#6a8a3a", collar: "#c84a2a" }], [/pale-edged/i, { c: "#7a6a52", wingC: "#7a6a52", thStripe: "rgba(240,230,200,.8)" }],
+  /* hoppers */
+  [/sycamore leafhopper/i, { c: "#e8e0c0", wingC: "#e8e0c0", wingSpots: "rgba(200,140,40,.8)" }], [/smoketree/i, { c: "#6a5a4a", wingC: "#6a5a4a", wingSpots: "rgba(230,220,200,.9)" }], [/colladonus/i, { c: "#5a4a3a", wingC: "#5a4a3a", wingStripe: "rgba(240,200,60,.9)" }],
+  [/caladonus/i, { c: "#c8b070", wingC: "#c8b070", wingSpots: "rgba(90,60,30,.6)" }], [/penestragania/i, { c: "#b8c080", wingC: "#b8c080" }], [/solanaceous treehopper/i, { c: "#8a6a4a", wingC: "#8a6a4a" }],
+  /* dragonflies */
+  [/vivid dancer/i, { c: "#6a5ad8", th: "#6a5ad8", ab: "#6a5ad8" }], [/pacific forktail/i, { c: "#3a6a3a", th: "#2a2a2a", ab: "#2a2a2a", thStripe: "#7ac85a", abTip: "#5aa0d8" }], [/black-fronted/i, { c: "#2a2a2a", ab: "#2a2a2a", thStripe: "#7ac0d8", abTip: "#5aa0d8" }],
+  [/blue-eyed darner/i, { th: "#5a6a8a", ab: "#3a7ab8", eye: "#3a8ad8", head: "#5a8ab8" }],
+  [/blue dasher/i, { th: "#4a4a3a", ab: "#8ab0d0", thStripe: "#c8b050", eye: "#3a8a6a", wingBase: "rgba(120,80,40,.3)" }], [/flame skimmer/i, { c: "#e8602a", th: "#e8602a", ab: "#e8602a", wingBase: "rgba(232,96,42,.5)", eye: "#c84a2a" }],
+  [/amberwing/i, { c: "#d8a040", th: "#d8a040", ab: "#d8a040", wingC: "rgba(232,170,60,.55)", eye: "#a85a2a", over: {} }], [/meadowhawk/i, { th: "#8a5a3a", ab: "#c8442a", abStripe: "rgba(240,230,200,.6)" }],
+  [/red-tailed pennant/i, { th: "#4a3a2a", ab: "#c8302a" }], [/red rock/i, { c: "#c86a3a", th: "#a8603a", ab: "#c8642a", wingBase: "rgba(200,100,50,.45)" }], [/neon skimmer/i, { c: "#e8302a", th: "#c8302a", ab: "#e8302a", eye: "#c83a2a" }], [/wandering glider/i, { c: "#d8a840", th: "#c8a040", ab: "#d8a840", eye: "#c86a3a" }],
+  /* mantises, lacewings */
+  [/vella/i, { wingDots: "rgba(60,50,40,.7)" }], [/agulla/i, { head: "#2a2420", ab: "#c8742a" }],
+  [/collembola|garden springtail/i, {}], [/bourletiella/i, { c: "#d8b040", spots: "rgba(120,70,30,.5)" }], [/dimorphic/i, { c: "#5a4a7a", spots: "rgba(230,210,240,.4)" }], [/sminthurinus atrapallidus/i, { c: "#2a2a2a", spots: "rgba(230,230,220,.5)" }], [/cotton springtail/i, { c: "#e8e0d0", spots: "rgba(110,90,70,.5)" }], [/ptenothrix/i, { c: "#3a2a5a", spots: "rgba(240,220,120,.75)" }],
+  [/live oak erineum/i, { c: "#e8c890" }], [/pouch gall/i, { c: "#f0d8c0" }]
+);
+})();

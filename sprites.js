@@ -1,4 +1,4 @@
-/* Native Isle: sprites. Bugs, plants and eggs are painted 2D art (art2d.js) shown as flat, animated cut-outs in the
+/* Native Isle: sprites. Bugs, plants and eggs are painted 2D art (art3.js) shown as flat, animated cut-outs in the
    3D scenes and as cropped icons in menus. Buildings still get icons from one shared WebGL snapshot renderer. */
 (function () {
 "use strict";
@@ -54,6 +54,7 @@ function makeBug(key) {
       if (o.moving) { body.rotation.z = Math.sin(t * 18) * .05 } else body.rotation.z = 0;
       for (const w of wings) {
         if (flap === "bf") { const sp = o.flying ? 7 : 1.6; const k = (Math.sin(t * sp) * .5 + .5); w.g.scale.x = 1 - k * (w.near ? .55 : .35); w.g.rotation.z = (w.near ? -1 : 1) * k * .12 }
+        else if (flap === "bfs") { const sp = o.flying ? 9 : 1.3; const k = o.flying ? Math.sin(t * sp) * .5 + .5 : Math.max(0, Math.sin(t * sp)) ** 3; w.g.scale.y = 1 - k * (w.near ? .78 : .6) }
         else if (flap === "buzz") { const k = o.flying ? Math.sin(t * 46) : Math.sin(t * 3) > .85 ? Math.sin(t * 46) : 0; w.g.rotation.z = k * (w.near ? .22 : .16); w.g.scale.y = 1 - Math.abs(k) * .15 }
         else if (flap === "dfly") { const k = o.flying ? Math.sin(t * 30) : Math.sin(t * 1.5) * .3; w.g.rotation.z = k * .14 * (w.near ? 1 : -1) }
       }
