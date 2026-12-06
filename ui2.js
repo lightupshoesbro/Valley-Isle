@@ -5,7 +5,7 @@ const NI = window.NI, C = window.NIC, S = window.NIS, IS = window.NIIsland, BT =
 const { $, $$, esc, sheet, refreshSheet, closeSheet, modal, closeModal, toast, sfx, tabs, rewardModal, rewardsHtml, rarTag, elChip, costHtml, cur } = U;
 const fmt = C.fmt, fmtT = C.fmtT, EL = NI.EL, RAR = NI.RAR;
 const ST = () => C.ST;
-const typesHtml = s => s.types.map(t => elChip(t)).join("");
+const typesHtml = s => `<span class="tpills">${s.types.map(t => `<span class="tpill" style="--c:${EL[t].c}"><i>${EL[t].ic}</i>${EL[t].n}</span>`).join("")}</span>`;
 /* ================= battle hub ================= */
 function avgLv() { const t = C.teamBugs(); return t.length ? t.reduce((a, b) => a + b.lv, 0) / t.length : 1 }
 function maxRFor(lv) { return lv < 4 ? 0 : lv < 9 ? 1 : lv < 16 ? 2 : lv < 26 ? 3 : 4 }
@@ -13,7 +13,7 @@ function arenaOpps() {
   const s = ST(); const a = s.arena; const lg = C.leagueOf(s.trophies);
   if (!a.opp || C.now() - a.oppAt > 30 * 60000 || a.oppLg !== lg) {
     const seed = Math.floor(Math.random() * 1e9); const r = C.rng(seed); const base = avgLv(); const maxR = Math.min(4, Math.max(maxRFor(base), NI.LEAGUES[lg].egg));
-    a.opp = [0, 1, 2].map(d => { const lv = Math.max(1, base + [-1.2, .2, 1.8][d] + lg * .3); const t = BT.genTeam(seed + d * 101, { lv, maxR: Math.min(4, maxR + (d === 2 ? 1 : 0)), minR: d === 2 ? Math.max(0, maxR - 1) : null }); return { name: C.pick(NI.RANGER_FIRST, r) + " " + C.pick(NI.RANGER_LAST, r), d, team: t.team, plant: t.plant, tr: Math.max(0, s.trophies + Math.round((r() - .4) * 120)), bd: C.pick(NI.BACKDROPS, r) } });
+    const used = new Set(); a.opp = [0, 1, 2].map(d => { const lv = Math.max(1, base + [-1.2, .2, 1.8][d] + lg * .3); const t = BT.genTeam(seed + d * 101, { lv, maxR: Math.min(4, maxR + (d === 2 ? 1 : 0)), minR: d === 2 ? Math.max(0, maxR - 1) : null }); let nm; do { nm = C.pick(NI.RANGER_FIRST, r) + " " + C.pick(NI.RANGER_LAST, r) } while (used.has(nm.split(" ")[0])); used.add(nm.split(" ")[0]); return { name: nm, d, team: t.team, plant: t.plant, tr: Math.max(0, s.trophies + Math.round((r() - .4) * 120)), bd: C.pick(NI.BACKDROPS, r) } });
     a.oppAt = C.now(); a.oppLg = lg; C.save();
   }
   return a.opp;
@@ -38,7 +38,7 @@ U.arena = function (tab) {
   }, { tab: tab || 0 });
 };
 function winCoins(d) { return Math.round((120 + ST().lv * 45) * [1, 1.35, 1.8][d]) }
-function tutOpp() { const pool = NI.BUGS.filter(b => b.r === 0 && b.types.length === 1 && ["grass", "leaf"].includes(b.types[0])); return { name: "Trainee Wren", d: 0, team: [{ sp: pool[0].id, lv: 1 }, { sp: pool[3].id, lv: 1 }], plant: { id: NI.PLANTS[0].id, lv: 1 }, tr: 0, bd: "grass" } }
+function tutOpp() { const pool = NI.BUGS.filter(b => b.r === 0 && b.types.length === 1 && ["grass", "leaf"].includes(b.types[0])); return { name: "Trainee Wren", d: 0, team: [{ sp: pool[0].id, lv: 1 }], plant: { id: NI.PLANTS[0].id, lv: 1 }, tr: 0, bd: "grass" } }
 function needTeam() { if (!C.teamBugs().length) { toast("Add bugs to your battle team first.", "⚔️"); U.teamSheet(); return true } return false }
 function startFight(cfg) { closeSheet(); IS.pause(true); BT.onClose = () => { IS.pause(false); hud(); U.tutTick && U.tutTick() }; BT.start(cfg) }
 function fightArena(o) {
@@ -56,7 +56,7 @@ function fightArena(o) {
         if (C.activeEvent()) { const v = C.evTokens(8 + o.d * 4); got.push(["tokens", v]) }
         C.inc("superEff", res.stats.superEff); C.inc("stun", res.stats.stun); C.inc("plantSkill", res.stats.plantSkill);
         html = `<h1 class="win">Victory!</h1><p class="sub">${tut ? "" : "🏆 +" + tr + " trophies"}</p>${extra}${rewardsHtml(got)}`;
-      } else { const lose = tut ? 0 : [8, 12, 15][o.d]; st.trophies = Math.max(0, st.trophies - lose); st.arena.streak = 0; st.arena.losses++; C.addXP(8); C.grant({ coins: Math.round(winCoins(o.d) * .15) }); html = `<h1 class="lose">Defeat</h1><p class="sub">${lose ? "🏆 -" + lose + " trophies. " : ""}Level up your bugs, try types that are strong against theirs, or pick an easier opponent.</p>` }
+      } else { const lose = tut ? 0 : [8, 12, 15][o.d]; st.trophies = Math.max(0, st.trophies - lose); st.arena.streak = 0; st.arena.losses++; C.addXP(8); C.grant({ coins: Math.round(winCoins(o.d) * .15) }); html = `<h1 class="lose">${res.fled ? "You retreated" : "Defeat"}</h1><p class="sub">${lose ? "🏆 -" + lose + " trophies. " : ""}Level up your bugs, try types that are strong against theirs, or pick an easier opponent.</p>` }
       st.arena.opp = null; C.save(); show(html + `<button class="cta" data-close="ok">Continue</button>`, () => { if (tut) U.tutAdvance && U.tutAdvance("battle") });
     } });
 }
@@ -76,7 +76,7 @@ function trailTab(s) {
 function stagePreview(ri, si) {
   const c = stageCfg(ri, si); const first = !ST().trail[ri + "-" + si];
   const rew = trailRew(ri, si, first);
-  modal(`<h2>${esc(c.R.n)} · ${c.boss ? "Boss" : "Stage " + (si + 1)}</h2><p class="sub">${NI.BD_N[c.R.bd]} · enemy level ${c.lv}</p><div class="ot center">${c.team.map(t => `<span class="mini">${S.img("bug", t.sp, 64)}<i>${C.sp(t.sp).types.map(e => EL[e].ic).join("")}</i></span>`).join("")}<span class="mini">${S.img("plant", c.plant.id, 56)}</span></div><p class="hint">${first ? "First clear rewards:" : "Replay rewards:"}</p>${rewardsHtml(Object.entries(rew).map(([k, v]) => [k, v]).filter(([k]) => k !== "egg" && k !== "seedR"))}${rew.egg ? `<p class="bonus">🥚 Plus a ${RAR[+rew.egg.slice(1)].n} or lower egg</p>` : ""}${rew.seedR ? `<p class="bonus">🌱 Plus a random seed</p>` : ""}<div class="row"><button class="btn" data-mclose>Back</button><button class="cta" data-go>Battle</button></div>`, m => $("[data-go]", m).onclick = () => { closeModal(); if (needTeam()) return; startFight({ mode: "trail", title: c.R.n + (c.boss ? " · Boss" : " · Stage " + (si + 1)), teamA: C.teamBugs(), plantA: C.teamPlant(), foes: c.team, foePlant: c.plant, bd: c.R.bd, skill: 1 + ri * .3 + (c.boss ? 1 : 0), onEnd(res, show) { let html; if (res.win) { const stars = res.hpLeft > .6 ? 3 : res.hpLeft > .3 ? 2 : 1; const key = ri + "-" + si; const was = ST().trail[key] || 0; ST().trail[key] = Math.max(was, stars); C.inc("trail"); C.addXP(20 + c.lv * 4); const got = C.grant(rew, "trail"); if (C.activeEvent()) got.push(["tokens", C.evTokens(6)]); if (res.capturedPlant && Math.random() < .25) { ST().seeds[res.capturedPlant] = (ST().seeds[res.capturedPlant] || 0) + 1; got.push(["seed", res.capturedPlant]) } html = `<h1 class="win">Stage cleared!</h1><p class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</p>${rewardsHtml(got)}` } else html = `<h1 class="lose">Defeat</h1><p class="sub">Strengthen your team and try again.</p>`; C.save(); show(html + `<button class="cta" data-close="ok">Continue</button>`, () => U.arena(1)) } }) });
+  modal(`<h2>${esc(c.R.n)} · ${c.boss ? "Boss" : "Stage " + (si + 1)}</h2><p class="sub">${NI.BD_N[c.R.bd]} · enemy level ${c.lv}</p><div class="ot center">${c.team.map(t => `<span class="mini">${S.img("bug", t.sp, 64)}<i>${C.sp(t.sp).types.map(e => EL[e].ic).join("")}</i></span>`).join("")}<span class="mini">${S.img("plant", c.plant.id, 56)}</span></div><p class="hint">${first ? "First clear rewards:" : "Replay rewards:"}</p>${rewardsHtml(Object.entries(rew).map(([k, v]) => [k, v]).filter(([k]) => k !== "egg" && k !== "seedR"))}${rew.egg ? `<p class="bonus">🥚 Plus a ${RAR[+rew.egg.slice(1)].n} or lower egg</p>` : ""}${rew.seedR ? `<p class="bonus">🌱 Plus a random seed</p>` : ""}<div class="row"><button class="btn" data-mclose>Back</button><button class="cta" data-go>Battle</button></div>`, m => $("[data-go]", m).onclick = () => { closeModal(); if (needTeam()) return; startFight({ mode: "trail", title: c.R.n + (c.boss ? " · Boss" : " · Stage " + (si + 1)), teamA: C.teamBugs(), plantA: C.teamPlant(), foes: c.team, foePlant: c.plant, bd: c.R.bd, skill: 1 + ri * .3 + (c.boss ? 1 : 0), onEnd(res, show) { let html; if (res.win) { const stars = res.hpLeft > .6 ? 3 : res.hpLeft > .3 ? 2 : 1; const key = ri + "-" + si; const was = ST().trail[key] || 0; ST().trail[key] = Math.max(was, stars); C.inc("trail"); C.addXP(20 + c.lv * 4); const got = C.grant(rew, "trail"); if (C.activeEvent()) got.push(["tokens", C.evTokens(6)]); if (res.capturedPlant && Math.random() < .25) { ST().seeds[res.capturedPlant] = (ST().seeds[res.capturedPlant] || 0) + 1; got.push(["seed", res.capturedPlant]) } html = `<h1 class="win">Stage cleared!</h1><p class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</p>${rewardsHtml(got)}` } else html = `<h1 class="lose">${res.fled ? "You retreated" : "Defeat"}</h1><p class="sub">Strengthen your team and try again.</p>`; C.save(); show(html + `<button class="cta" data-close="ok">Continue</button>`, () => U.arena(1)) } }) });
 }
 function trailRew(ri, si, first) { const boss = si === NI.STAGES_PER - 1; const base = 150 * (1 + ri * 1.6) * (1 + si * .15); if (!first) return { coins: Math.round(base * .35) }; const r = { coins: Math.round(base), food: Math.round(80 * (1 + ri)) }; if (si % 3 === 2) r.water = 20 + ri * 10; if (si === 4) r.seedR = 1; if (boss) { r.egg = "r" + Math.min(4, 1 + Math.floor(ri / 1.5)); r.shells = 2 + ri * 2; r.amber = 5 + ri * 2 } return r }
 /* ----- titans ----- */
@@ -205,21 +205,38 @@ C.on("newSpecies", b => { });
 C.on("weather", w => { if (w.rare) toast(`${w.ic} ${w.n} has arrived! Tap the weather icon to see what it does.`, w.ic); else toast(`The weather changed to ${w.n}.`, w.ic) });
 /* ================= tutorial ================= */
 const GUIDE = `<svg viewBox="0 0 64 64" class="guide"><circle cx="32" cy="36" r="22" fill="#f0c9a0"/><path d="M8 30 Q32 6 56 30 Z" fill="#6b5a3a"/><rect x="4" y="27" width="56" height="6" rx="3" fill="#5a4a2a"/><circle cx="24" cy="38" r="3" fill="#2a2a2a"/><circle cx="40" cy="38" r="3" fill="#2a2a2a"/><path d="M24 48 Q32 54 40 48" stroke="#a0502a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="32" cy="18" r="4" fill="#e8a33a"/></svg>`;
-function starters() {
-  const pick = (el, n) => NI.BUGS.filter(b => b.types.length === 1 && b.types[0] === el && b.r === 0).sort((a, b) => b.rec - a.rec).slice(0, n);
-  const bl = pick("bloom", 6); const gr = pick("grass", 3);
-  return [NI.BI[48548] || bl[0], gr[0], bl.find(b => b.ty === "bee" || b.ty === "bumble") || bl[1]].filter(Boolean);
-}
+const sheetOpen = () => !$("#sheet").classList.contains("hidden");
+const placingNow = () => document.body.classList.contains("placing");
+const tutHab = () => C.habsOf()[0];
 const TUT = [
-  { say: "Pick your first bug! This one will move into your first habitat.", target: null },
+  { say: "", target: null },
+  { say: () => placingNow() ? "Drag the habitat to a clear spot, then tap the check mark to build it." : sheetOpen() ? `Buy the ${NI.EL.bloom.hab}. Bloom-type bugs live here.` : "Every bug needs a home. Tap Build to open the Market.", target: () => placingNow() ? $("#placeOk") : sheetOpen() ? ($("#sheet [data-hab='bloom']") || $("#sheet .tab")) : $("#dBuild"), done: () => C.habsOf().length >= 1 },
+  { say: () => sheetOpen() ? "Pick a starter egg. Each one shows its types, rarity, earnings and hatch time." : "Now buy your first egg. Tap Build, then open the Eggs tab.", target: () => sheetOpen() ? ($("#sheet [data-starter]") || $$("#sheet .tab")[4]) : $("#dBuild"), done: () => { const h = C.hatchery(); return (h && h.jobs.length > 0) || ST().bugs.length >= 1 } },
+  { say: () => $("#modal:not(.hidden) [data-place]") ? "It hatched! Move your new bug into its habitat." : "Your egg is warming up in the Hatchery. Tap the Hatchery when it's ready to hatch.", target: () => $("#modal:not(.hidden) [data-place]") || $("#sheet:not(.hidden) [data-hatch]") || bubble("hatchery") || buildingPt("hatchery"), done: () => ST().bugs.some(b => b.hab), leave: () => tutGiftStart() },
   { say: "Your bug is earning coins in its habitat. Tap the coin bubble to collect them.", target: () => bubble("habitat"), done: () => (ST().stats.collect || 0) >= 1 },
-  { say: "Bugs need food to grow. Open the Nectar Garden and plant Fiddleneck Sprigs.", target: () => $(".crop[data-c='0']") || bubble("farm_nectar"), done: () => { const f = ST().builds.find(b => b.k === "farm_nectar"); return f && f.job } },
-  { say: "Crops take time to grow. Harvest it when it's ready!", target: () => $("#sheet:not(.hidden) [data-h]") || bubble("farm_nectar"), done: () => (ST().stats.harvest || 0) >= 1, enter: () => closeSheet() },
+  { say: "Bugs need food to grow. Open the Nectar Garden and plant Fiddleneck Sprigs.", target: () => $(".crop[data-c='0']") || bubble("farm_nectar") || buildingPt("farm_nectar"), done: () => { const f = ST().builds.find(b => b.k === "farm_nectar"); return f && f.job } },
+  { say: "Crops take time to grow. Harvest them when they're ready!", target: () => $("#sheet:not(.hidden) [data-h]") || bubble("farm_nectar") || buildingPt("farm_nectar"), done: () => (ST().stats.harvest || 0) >= 1, enter: () => closeSheet() },
   { say: "Now feed your bug. Tap its habitat, pick your bug, and feed it until it reaches level 2.", target: () => $("[data-feed]") || $("#sheet:not(.hidden) .bcard[data-bug]") || buildingPt("habitat"), done: () => ST().bugs.some(b => b.lv >= 2) },
-  { say: "You found an egg! Open the Hatchery and put it in a nest.", target: () => $("#sheet:not(.hidden) [data-egg]") || bubble("hatchery") || buildingPt("hatchery"), done: () => { const h = C.hatchery(); return (h && h.jobs.length > 0) || ST().bugs.length >= 2 }, enter: () => closeSheet() },
-  { say: "Eggs need time to hatch. Tap the Hatchery when the egg is ready.", target: () => $("#modal:not(.hidden) [data-place]") || $("#sheet:not(.hidden) [data-hatch]") || bubble("hatchery"), done: () => ST().bugs.length >= 2 },
   { say: "Time for your first battle! Tap Battle and choose an opponent. Pick a move each turn. Super-effective types hit 50% harder.", target: () => $("#sheet:not(.hidden) [data-opp='0']") || $("#dBattle"), done: () => (ST().stats.battle || 0) >= 1 || (ST().stats.arenaWin || 0) >= 1 || (ST().arena.losses || 0) >= 1 },
 ];
+U.GUIDE = GUIDE;
+function tutGiftStart() {
+  const st = ST(); const b = st.bugs.find(x => x.hab); if (!b) return;
+  if (!st.team.length) st.team = [b.uid];
+  if (!st.plants.length) { const p = { uid: C.uid("p"), id: NI.PI[143799] ? 143799 : NI.PLANTS[0].id, lv: 1 }; st.plants.push(p); st.teamPlant = p.uid; C.inc("plants") }
+  const h = C.bld(b.hab); if (h) { h.store = Math.max(h.store || 0, 60) }
+  C.save(); IS.syncAll && IS.syncAll();
+}
+U.starterEggs = function () {
+  const st = ST(); if (st.bugs.length || st.tut < 0 || st.tut > 2) return [];
+  const h = C.hatchery(); if (h && h.jobs.length) return [];
+  const habs = C.habsOf(); if (!habs.length) return [];
+  const el = habs[0].el;
+  const pool = NI.BUGS.filter(b => b.types.length === 1 && b.types[0] === el && b.r === 0).sort((a, b) => b.rec - a.rec);
+  const out = []; const tys = new Set();
+  for (const b of pool) { if (!tys.has(b.ty)) { tys.add(b.ty); out.push(b) } if (out.length >= 3) break }
+  return out;
+};
 function bubble(k) { const b = ST().builds.find(x => x.k === k); if (!b) return null; return $(`.bub[data-uid="${b.uid}"]`) }
 function buildingPt(k) { const b = ST().builds.find(x => x.k === k); if (!b) return null; const p = IS.screenOf(b.uid); return p ? { x: p.x, y: p.y } : null }
 let tutRaf = 0;
@@ -227,30 +244,19 @@ U.tutTick = function () {
   const st = ST(); const g = $("#tut"), hand = $("#hand");
   if (!st || st.tut < 0) { g.classList.add("hidden"); hand.classList.add("hidden"); return }
   const step = TUT[st.tut]; if (!step) return tutDone();
-  if (step.done && step.done()) { st.tut++; C.save(); const nx = TUT[st.tut]; if (nx && nx.enter) nx.enter(); if (!nx) return tutDone(); return U.tutTick() }
+  if (step.done && step.done()) { if (step.leave) step.leave(); st.tut++; C.save(); const nx = TUT[st.tut]; if (nx && nx.enter) nx.enter(); if (!nx) return tutDone(); return U.tutTick() }
   if (st.tut === 0) { g.classList.add("hidden"); hand.classList.add("hidden"); return }
-  g.classList.remove("hidden"); $("#tutText").textContent = step.say;
+  g.classList.remove("hidden"); $("#tutText").textContent = typeof step.say === "function" ? step.say() : step.say;
   const battleOpen = !$("#battle").classList.contains("hidden") || !$("#mini").classList.contains("hidden");
-  g.classList.toggle("low", battleOpen); g.classList.toggle("top", !battleOpen && !$("#sheet").classList.contains("hidden")); if (battleOpen) { hand.classList.add("hidden"); return }
+  if (battleOpen) { g.classList.add("hidden"); hand.classList.add("hidden"); return } g.classList.toggle("top", !battleOpen && (!$("#sheet").classList.contains("hidden") || placingNow())); if (battleOpen) { hand.classList.add("hidden"); return }
   const t = step.target && step.target(); if (!t || (t.nodeType && !t.offsetParent)) { hand.classList.add("hidden"); return }
   const r = t.nodeType ? t.getBoundingClientRect() : { left: t.x - 10, top: t.y - 10, width: 20, height: 20 };
   hand.classList.remove("hidden"); hand.style.left = (r.left + r.width / 2) + "px"; hand.style.top = (r.top + r.height / 2) + "px";
 };
 function tutDone() { const st = ST(); if (st.tut === -1) return; st.tut = -1; C.grant({ amber: 10, coins: 1500 }); C.save(); $("#tut").classList.add("hidden"); $("#hand").classList.add("hidden"); modal(`${GUIDE}<h2>You're a ranger now!</h2><p class="sub">Here's 1,500 🪙 and 10 🟠 to grow your reserve.</p><div class="card"><p>🌱 Build a <b>Seed Nursery</b> at level 3 to grow a battle plant.</p><p>💞 Breeding unlocks at level ${C.BREED_LV}.</p><p>📅 Check the buttons on the left for the ${C.activeEvent() ? C.activeEvent().n + ", " : ""}island mini-games, Titans and daily challenges.</p><p>🌦️ Tap the weather icon anytime to see what the weather is boosting.</p></div><button class="cta" data-mclose>Let's go!</button>`, null, "reward") }
 U.tutAdvance = () => U.tutTick();
-function starterPick() {
-  const list = starters();
-  modal(`${GUIDE}<h2>Welcome to Native Isle!</h2><p class="sub">I'm Ranger Lupe. This island reserve protects the native bugs and plants of Southern California, and you're our newest keeper. Choose your first bug:</p><div class="starters">${list.map(b => `<button class="bcard r${b.r}" data-st="${b.id}">${S.img("bug", b.id, 96)}<b>${esc(NI.displayName(b))}</b><span class="bt">${typesHtml(b)}</span><small>${esc(b.fc || b.f)}</small></button>`).join("")}</div>`, m => $$("[data-st]", m).forEach(x => x.onclick = () => { closeModal(); setupStart(+x.dataset.st) }), "start");
-}
-function setupStart(id) {
-  const b = NI.BI[id]; const el = b.types[0]; const st = ST();
-  const hab = C.build("habitat", -7, 0, { el }); hab.store = 60; hab.t = C.now();
-  const bug = C.newBug(id); C.placeBug(bug, hab);
-  const pool = NI.BUGS.filter(x => x.types.length === 1 && x.types[0] === el && x.r === 0 && x.id !== id);
-  const egg = C.giveEgg(pool[0].id, "gift");
-  st.team = [bug.uid]; st.tut = 1;
-  const p = { uid: C.uid("p"), id: 143799, lv: 1 }; if (!NI.PI[143799]) p.id = NI.PLANTS[0].id; st.plants.push(p); st.teamPlant = p.uid; C.inc("plants");
-  C.save(); IS.syncAll(); IS.focus(hab.uid, 30); hud(); U.tutTick();
+function welcome() {
+  modal(`${GUIDE}<h2>Welcome to Native Isle!</h2><p class="sub">I'm Ranger Lupe. This island reserve protects the native bugs and plants of Southern California, and you're our newest keeper.</p><p class="sub">Let's start the way every ranger does: build a habitat, then buy your first bug egg from the Market.</p><button class="cta" data-go>Let's build!</button>`, m => $("[data-go]", m).onclick = () => { closeModal(); ST().tut = 1; C.save(); U.tutTick() }, "start");
 }
 /* ================= boot ================= */
 function hud() { U.hud() }
@@ -265,7 +271,7 @@ function wire() {
   $("#hCoins").onclick = () => U.shop(0); $("#hAmber").onclick = () => modal(`<h2>🟠 Amber</h2><p class="sub">Amber is fossilized tree resin, and on Native Isle it's the rare currency. Earn it from level-ups, challenges, achievements, events, Titans, the Trail and Meteor Shower weather. Use it to finish timers, buy rare eggs and refresh opponents.</p><button class="cta" data-mclose>OK</button>`); $("#hWater").onclick = () => modal(`<h2>💧 Water</h2><p class="sub">Water levels up your plants. Collect it from Rain Barrels (twice as fast in rain), the Trail and challenges.</p><button class="cta" data-mclose>OK</button>`);
   $("#rEvent").onclick = U.events; $("#rIsle").onclick = U.isle; $("#rTitan").onclick = () => { if (ST().lv < 7) return toast("Titans unlock at level 7.", "🔒"); U.arena(2) }; $("#rCh").onclick = U.challenges; $("#rGift").onclick = U.gift; $("#rTrail").onclick = () => U.arena(1);
   $("#sShop").onclick = () => U.shop(); $("#sDex").onclick = U.dexSheet; $("#sPlants").onclick = U.nurserySheet; $("#sZoomIn").onclick = () => IS.zoom(.85); $("#sZoomOut").onclick = () => IS.zoom(1.18);
-  $("#dBuild").onclick = () => U.shop(0); $("#dBugs").onclick = () => U.bugsSheet(); $("#dBattle").onclick = () => U.arena(); $("#dBreed").onclick = () => { if (ST().lv < C.BREED_LV) return toast("Breeding unlocks at level " + C.BREED_LV + ".", "🔒"); U.breedSheet() }; $("#dHatch").onclick = () => U.hatchSheet();
+  $("#dBuild").onclick = () => U.shop(ST().tut === 2 ? 4 : 0); $("#dBugs").onclick = () => U.bugsSheet(); $("#dBattle").onclick = () => U.arena(); $("#dBreed").onclick = () => { if (ST().lv < C.BREED_LV) return toast("Breeding unlocks at level " + C.BREED_LV + ".", "🔒"); U.breedSheet() }; $("#dHatch").onclick = () => U.hatchSheet();
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal" && !$("#modal").classList.contains("start")) closeModal() });
 }
 function boot() {
@@ -274,7 +280,7 @@ function boot() {
   C.settleAll(); C.tick();
   IS.init($("#island")); wire(); hud();
   $("#loading").classList.add("out"); setTimeout(() => $("#loading").remove(), 600);
-  if (ST().tut === 0) setTimeout(starterPick, 500);
+  if (ST().tut === 0) setTimeout(welcome, 500);
   else { const ls = C.loginState(); if (!ls.claimed && ST().tut < 0) setTimeout(U.gift, 900); U.tutTick() }
   setInterval(() => { C.tick(); hud(); if (!$("#sheet").classList.contains("hidden")) { const s = $("#sheetBody"); if (s && s.querySelector(".pbar,.timer,.nest")) refreshSheet() } U.tutTick() }, 1000);
   setInterval(() => C.save(), 5000); addEventListener("visibilitychange", () => { if (document.hidden) C.save() }); addEventListener("pagehide", () => C.save());

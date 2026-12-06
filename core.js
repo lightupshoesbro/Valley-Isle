@@ -3,7 +3,7 @@
 "use strict";
 const N = window.NI;
 const { EL, RAR, PRAR, BI, PI, BLD, HAB, WX, FORMS, EVENTS } = N;
-const KEY = "nativeIsle.save.v1";
+const KEY = "nativeIsle.save.v2";
 const now = () => Date.now();
 const DAY = 86400000;
 const BUS = {};
@@ -134,10 +134,10 @@ const speciesOwned = () => Object.keys(ST.owned).filter(k => !FORMS[k]).length;
 const maxLevel = b => [10, 20, 30, 40][Math.min(3, b.molt)] + (b.molt >= 3 && sp(b.sp).r === 4 ? 10 : 0);
 function bugStats(b, opts) {
   const s = sp(b.sp), base = N.baseStats(s);
-  const lm = 1 + .085 * (b.lv - 1), mm = 1 + .12 * b.molt;
+  const lv = b.lv || 1, mo = b.molt || 0; const lm = 1 + .085 * (lv - 1), mm = 1 + .12 * mo;
   const setB = ST && ST.sets[s.gk] ? 1.05 : 1;
   const leg = s.r === 4 ? 1.1 : 1;
-  return { hp: Math.round(base.hp * lm * mm * leg * setB), atk: Math.round(base.atk * lm * mm * leg * setB), spd: Math.round(base.spd * (1 + .012 * (b.lv - 1)) * (1 + .04 * b.molt)) };
+  return { hp: Math.round(base.hp * lm * mm * leg * setB), atk: Math.round(base.atk * lm * mm * leg * setB), spd: Math.round(base.spd * (1 + .012 * (lv - 1)) * (1 + .04 * mo)) };
 }
 function power(b) { const s = bugStats(b); return Math.round(s.hp / 4 + s.atk * 1.6 + s.spd) }
 const FEED_R = [1, 1.2, 1.45, 1.75, 2.1];

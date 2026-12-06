@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><body style="margin:0;background:#cfe3c0;font:11px sans-serif">
+<div id="g" style="display:grid;grid-template-columns:repeat(10,160px)"></div>
+<script src="../data.js"></script><script src="../art2d.js"></script>
+<script>
+const B=window.NI_DATA.bugs; const seen=new Set(); const list=[];
+const q=new URLSearchParams(location.search); const mode=q.get('m')||'groups';
+for(const b of B){ if(q.get('names')){ if(!q.get('names').split(',').some(n=>b.n.toLowerCase().includes(n)))continue } else if(mode==='groups'){ if(seen.has(b.gk))continue; seen.add(b.gk)} list.push(b) }
+const page=+(q.get('p')||0); const big=q.get('big'); if(big){document.getElementById('g').style.gridTemplateColumns='repeat(4,400px)'} const L=list.slice(page*100,page*100+100);
+for(const b of L){const d=document.createElement('div');d.style.cssText='width:160px;height:150px;position:relative';const c=document.createElement('canvas');const S=big?400:140;c.width=c.height=S;c.style.cssText='width:'+S+'px;height:'+S+'px';d.style.width=S+'px';d.style.height=(S+10)+'px';try{const a=NIA.drawBug(b);c.getContext('2d').drawImage(a.full,0,0,S,S)}catch(e){d.style.background='red';console.error(b.n,e.message)}d.appendChild(c);const t=document.createElement('div');t.textContent=b.n;t.style.cssText='position:absolute;bottom:0;left:2px';d.appendChild(t);document.getElementById('g').appendChild(d)}
+</script></body></html>

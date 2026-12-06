@@ -11,13 +11,13 @@ const ST = () => C.ST;
 U.$ = $; U.$$ = $$; U.esc = esc;
 /* ---------- small pieces ---------- */
 const elChip = (t, big) => { const e = EL[t]; return `<i class="elc${big ? " big" : ""}" style="--c:${e.c}" title="${e.n}">${e.ic}</i>` };
-const rarTag = r => `<span class="rtag" style="--c:${RAR[r].c}">${RAR[r].n}</span>`;
+const rarTag = r => `<span class="rtag rar${r}" style="--c:${RAR[r].c}">${RAR[r].n}</span>`;
 const prarTag = r => `<span class="rtag" style="--c:${NI.PRAR[r].c}">${NI.PRAR[r].n}</span>`;
 const cur = (k, v) => `<span class="cur">${({ coins: "🪙", amber: "🟠", water: "💧", shells: "🐚", nectar: "🍯", greens: "🌿", prey: "🦗", compost: "🍂" })[k] || ""}${fmt(v)}</span>`;
 const costHtml = c => Object.entries(c).filter(([k, v]) => v && k !== "lv").map(([k, v]) => cur(k, v)).join(" ");
-const typesHtml = s => s.types.map(t => elChip(t)).join("");
+const typesHtml = s => `<span class="tpills">${s.types.map(t => `<span class="tpill" style="--c:${EL[t].c}"><i>${EL[t].ic}</i>${EL[t].n}</span>`).join("")}</span>`;
 U.elChip = elChip; U.rarTag = rarTag; U.prarTag = prarTag; U.cur = cur; U.costHtml = costHtml;
-function bugCard(b, extra) { const s = C.sp(b.sp); return `<button class="bcard r${s.r}" data-bug="${b.uid}">${S.img("bug", b.sp, 80)}<b>${esc(C.spName(b.sp))}</b><span class="bl">Lv ${b.lv}${b.molt ? ` <em class="molt">${"✦".repeat(b.molt)}</em>` : ""}</span><span class="bt">${typesHtml(s)}</span>${extra || ""}</button>` }
+function bugCard(b, extra) { const s = C.sp(b.sp); return `<button class="bcard r${s.r}" data-bug="${b.uid}"><span class="rbadge" style="--c:${RAR[s.r].c}">${RAR[s.r].n}</span>${S.img("bug", b.sp, 80)}<b>${esc(C.spName(b.sp))}</b><span class="bl">Lv ${b.lv}${b.molt ? ` <em class="molt">${"✦".repeat(b.molt)}</em>` : ""}</span><span class="bt">${typesHtml(s)}</span>${extra || ""}</button>` }
 U.bugCard = bugCard;
 /* ---------- toasts and sound ---------- */
 let AC = null;
@@ -69,11 +69,11 @@ function viewer(el, kind, key) {
   if (!VW) { const c = document.createElement("canvas"); const r = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputColorSpace = T.SRGBColorSpace; const sc = new T.Scene(); NC3D.kit.lights(sc); const cam = new T.PerspectiveCamera(30, 1, .1, 50); VW = { c, r, sc, cam, M: null, raf: 0, sh: NC3D.kit.shadow() }; sc.add(VW.sh) }
   viewerStop(); const M = kind === "plant" ? S.makePlant(key) : kind === "egg" ? { root: S.makeEgg(key), anim() { } } : S.makeBug(key, { props: true });
   VW.M = M; VW.sc.add(M.root); el.appendChild(VW.c); VW.c.className = "view3d";
-  if (kind === "plant") { VW.cam.position.set(0, 2.6, 5.6); VW.cam.lookAt(0, 1, 0) } else if (kind === "egg") { VW.cam.position.set(0, 1.9, 4.2); VW.cam.lookAt(0, .8, 0) } else { VW.cam.position.set(0, 2.4, 5.2); VW.cam.lookAt(0, .45, 0) }
+  const bx = new T.Box3().setFromObject(M.root), sz = bx.getSize(new T.Vector3()), ce = bx.getCenter(new T.Vector3()); const dd = Math.max(sz.y, sz.x * .8) * 2.15 + .4; VW.cam.position.set(0, ce.y + sz.y * .12, ce.z + dd); VW.cam.lookAt(ce.x, ce.y, ce.z);
   let rot = -.6, spin = .45, drag = null;
   VW.c.onpointerdown = e => { drag = e.clientX; spin = 0; VW.c.setPointerCapture(e.pointerId) }; VW.c.onpointermove = e => { if (drag != null) { rot += (e.clientX - drag) * .012; drag = e.clientX } }; VW.c.onpointerup = () => { drag = null; spin = .3 };
   const fl = kind === "bug" && ["butterfly", "moth", "sphinx", "bee", "bumble", "wasp", "fly", "hoverfly", "beefly", "dragonfly", "damselfly"].includes(C.sp(key).ty);
-  const loop = ts => { if (!VW.c.isConnected) return; const w = el.clientWidth, h = el.clientHeight; if (VW.c.width !== Math.round(w * VW.r.getPixelRatio())) { VW.r.setSize(w, h, false); VW.cam.aspect = w / h; VW.cam.updateProjectionMatrix() } const t = ts / 1000; rot += spin * .016; M.root.rotation.y = rot; M.anim(t, { display: true, flying: fl && Math.sin(t * .6) > .3 }); VW.r.render(VW.sc, VW.cam); VW.raf = requestAnimationFrame(loop) };
+  const loop = ts => { if (!VW.c.isConnected) return; const w = el.clientWidth, h = el.clientHeight; if (VW.c.width !== Math.round(w * VW.r.getPixelRatio())) { VW.r.setSize(w, h, false); VW.cam.aspect = w / h; VW.cam.updateProjectionMatrix() } const t = ts / 1000; if (M.is2D) { M.root.rotation.y = Math.sin(t * .7) * .12 } else { rot += spin * .016; M.root.rotation.y = rot } M.anim(t, { display: true, flying: fl && Math.sin(t * .6) > .3 }); VW.r.render(VW.sc, VW.cam); VW.raf = requestAnimationFrame(loop) };
   VW.raf = requestAnimationFrame(loop);
 }
 function viewerStop() { if (VW && VW.M) { cancelAnimationFrame(VW.raf); VW.sc.remove(VW.M.root); NC3D.kit.dispose(VW.M.root); VW.M = null; VW.c.remove() } }
@@ -177,7 +177,7 @@ function doHatch(j) {
     <div class="row"><button class="btn" data-later>Keep in storage</button><button class="cta" data-place>Place in a habitat</button></div>`, m => {
     viewer($("#hv", m), "bug", b.sp);
     $("[data-later]", m).onclick = () => { closeModal(); viewerStop(); refreshSheet(); hud() };
-    $("[data-place]", m).onclick = () => { closeModal(); viewerStop(); placeNewBug(b) };
+    $("[data-place]", m).onclick = () => { closeModal(); viewerStop(); closeSheet(); placeNewBug(b) };
   }, "hatch");
   refreshSheet(); hud();
 }
@@ -281,7 +281,7 @@ function bugSheet(u) {
     return { html: `<div class="hero r${s.r}"><div class="hv3" id="bv"></div><div class="herotx"><p class="sci"><i>${esc(s.s)}</i></p><p class="fam">${esc(s.fc || s.f)} · ${esc(s.o)}</p><div>${typesHtml(s)} ${rarTag(s.r)}${s.form ? `<span class="rtag" style="--c:#5fb8e6">Event form</span>` : ""}</div>
       <h3>Level ${b.lv} <small>/ ${max}</small>${b.molt ? ` <em class="molt">${"✦".repeat(b.molt)}</em>` : ""}</h3><div class="pips">${[0, 1, 2, 3].map(i => `<i class="${i < b.fp ? "on" : ""}"></i>`).join("")}</div>
       ${tr ? `<p class="hint">In training: ${fmtT((tr.end - C.now()) / 1000)}</p>` : b.lv < max ? `<button class="cta feed" data-feed>Feed ${F.ic} ${fmt(fc)} <small>${NI.DIET_N[s.diet]}</small></button>` : C.canMolt(b) ? `<button class="btn gold" data-molt>✦ Ready to molt at the Training Grounds</button>` : `<p class="maxed">Max level</p>`}</div></div>
-      <div class="stats3"><span><small>❤️ HP</small><b>${fmt(st.hp)}</b></span><span><small>⚔️ Attack</small><b>${fmt(st.atk)}</b></span><span><small>💨 Speed</small><b>${fmt(st.spd)}</b></span></div>
+      <div class="stats3"><span><small>❤️ HP</small><b>${fmt(st.hp)}</b></span><span><small>⚔️ Attack</small><b>${fmt(st.atk)}</b></span><span><small>💨 Speed</small><b>${fmt(st.spd)}</b></span><span><small>🪙 Earns</small><b>${fmt(C.bugRate(b) * 60)}/hr</b></span></div>
       <div class="card"><h3>Moves</h3>${moves.map((m, i) => `<div class="move ${m.unlock > b.lv ? "locked" : ""}" style="--c:${m.el && !m.self ? EL[m.el].c : "#7a8a9a"}"><b>${m.el && !m.self ? EL[m.el].ic : "✨"} ${m.n}${m.tag === "ult" ? " <small>Ultimate</small>" : ""}</b><span>${moveDesc(m)}${m.cd ? ` · cooldown ${m.cd}` : ""}</span>${m.unlock > b.lv ? `<em>🔒 Level ${m.unlock}</em>` : ""}</div>`).join("")}</div>
       ${pas.length ? `<div class="card"><h3>Traits</h3>${pas.map(p => { const P = p === "adaptive" ? NI.PAS2[3] : p === "legend" ? NI.PAS2[4] : NI.PAS[p]; return `<p><b>${P.n}:</b> ${P.d}</p>` }).join("")}</div>` : `<p class="hint">Rare and rarer bugs have traits. Multi-type and Legendary bugs get extra ones.</p>`}
       <div class="card"><h3>Field notes</h3><p>${esc(s.d || "")}</p>${s.where ? `<p><b>Where to look:</b> ${esc(s.where)}</p>` : ""}${s.tip ? `<p class="hint">${esc(s.tip)}</p>` : ""}${s.hosts && s.hosts.length ? `<p><b>Host plants:</b> ${s.hosts.map(h => esc(NI.PI[h] ? NI.PI[h].n : "")).filter(Boolean).join(", ")}</p>` : ""}${g ? `<p><b>Set:</b> ${esc(g.n)} · ${g.ids.filter(id => ST().owned[id]).length}/${g.ids.length} found${ST().sets[g.k] ? " ✓" : ""}</p>` : ""}<p class="hint">Eats ${F.n.toLowerCase()} (${NI.DIET_N[s.diet].toLowerCase()}). Breeds at level ${C.BREED_LV}+.</p></div>
@@ -355,7 +355,8 @@ function shop(tab) {
     if (s.tab === 2) body = `<div class="shopgrid">${["nursery", "breeding", "barrel", "weather", "training", "vault"].map(k => { const B = NI.BLD[k]; const lock = C.buildLock(k); return `<button class="shopi" data-b="${k}" ${lock ? "disabled" : ""}>${S.img("bld", k, 96)}<b>${B.n}</b><small>${B.d}</small><em>${lock ? "🔒 " + lock : costHtml(C.buildCost(k))}</em></button>` }).join("")}</div>`;
     if (s.tab === 3) body = `<div class="shopgrid">${Object.entries(NI.DECO).filter(([k, d]) => !d.ev || (ST().deco[k] || 0) > 0).map(([k, d]) => { const lock = C.buildLock("deco", null, k); return `<button class="shopi" data-d="${k}" ${lock ? "disabled" : ""}>${S.img("bld", "deco:" + k, 96)}<b>${d.n}</b><small>${d.bonus ? "+" + d.bonus.pct + "% " + (d.bonus.el === "all" ? "all habitats" : EL[d.bonus.el].n) : "Decoration"}${d.ev ? " · ×" + (ST().deco[k] || 0) + " owned" : ""}</small><em>${lock ? "🔒 " + lock : d.ev ? "Place" : costHtml({ coins: d.cost })}</em></button>` }).join("")}</div>`;
     if (s.tab === 4) { const day = C.dayNum(); const r = C.rng(day * 17 + 5); const pool = NI.BUGS.filter(b => NI.bugLevelReq(b) <= lv && b.r <= 3); const feat = []; for (let i = 0; i < 9 && pool.length; i++) { const w = C.wpick(pool, b => [10, 7, 4, 2][b.r], r); if (!feat.includes(w)) feat.push(w) } feat.sort((a, b) => a.r - b.r);
-      body = `<p class="hint">Today's eggs. The selection changes every day. Bugs unlock as you level up and open new habitats.</p><div class="shopgrid">${feat.map(b => { const c = eggPrice(b); return `<button class="shopi egg r${b.r}" data-egg="${b.id}">${S.img("egg", b.id, 64)}<b>${ST().owned[b.id] ? esc(N(b)) : "Mystery " + RAR[b.r].n + " egg"}</b><small>${typesHtml(b)} ${rarTag(b.r)}</small><em>${costHtml(c)}</em></button>` }).join("")}</div>
+      const st0 = U.starterEggs ? U.starterEggs() : []; const homeOk = b => C.habsOf().some(h => b.types.includes(h.el));
+      body = `${st0.length ? `<div class="starterhd">${U.GUIDE || ""}<p>Pick a starter egg. It hatches into a bug that lives in your ${EL[st0[0].types[0]].hab}.</p></div><div class="shopgrid">${st0.map(b => eggCard(b, { coins: 100 }, "data-starter")).join("")}</div><h3 class="sec">Today's eggs</h3>` : `<p class="hint">Today's eggs. The selection changes every day. Bugs unlock as you level up and open new habitats.</p>`}<div class="shopgrid">${feat.map(b => eggCard(b, eggPrice(b), "data-egg", !homeOk(b))).join("")}</div>
         <h3 class="sec">Mystery eggs</h3><div class="shopgrid">${[[0, { coins: 400 }], [1, { coins: 2500 }], [2, { amber: 30 }], [3, { amber: 90 }]].filter(([r]) => lv >= RAR[r].lv).map(([r, c]) => `<button class="shopi" data-myst="${r}"><span class="sic">🥚</span><b>Up to ${RAR[r].n}</b><small>A random egg you can house</small><em>${costHtml(c)}</em></button>`).join("")}</div>` }
     if (s.tab === 5) { const day = C.dayNum(); const r = C.rng(day * 29 + 1); const feat = []; for (let i = 0; i < 8; i++) { const p = C.randomSeed(Math.min(3, 1 + Math.floor(lv / 10))); if (!feat.includes(p)) feat.push(p) }
       body = `<p class="hint">Native seed packets. The selection changes daily.</p><div class="shopgrid">${feat.map(p => { const c = seedPrice(p); return `<button class="shopi pl r${p.r}" data-seed="${p.id}">${S.img("plant", p.id, 64)}<b>${esc(p.n)}</b><small>${prarTag(p.r)} ${NI.plantFx(p).n}</small><em>${costHtml(c)}</em></button>` }).join("")}</div>` }
@@ -364,6 +365,7 @@ function shop(tab) {
       $$("[data-hab]", r).forEach(x => x.onclick = () => { closeSheet(); U.place({ k: "habitat", el: x.dataset.hab }) });
       $$("[data-b]", r).forEach(x => x.onclick = () => { closeSheet(); U.place({ k: x.dataset.b }) });
       $$("[data-d]", r).forEach(x => x.onclick = () => { closeSheet(); U.place({ k: "deco", d: x.dataset.d }) });
+      $$("[data-starter]", r).forEach(x => x.onclick = () => { const b = NI.BI[x.dataset.starter]; if (!C.can({ coins: 100 })) return toast("Not enough coins.", "🪙"); const e = C.giveEgg(b.id, "shop"); if (!C.incubate(e)) { ST().eggs = ST().eggs.filter(q => q !== e); toast("Your Hatchery nests are full.", "🥚"); return } C.spend({ coins: 100 }); sfx("coin"); toast("Egg bought! It's warming up in the Hatchery.", "🥚"); closeSheet(); hud(); C.save(); const h = C.hatchery(); if (h) IS.focus(h.uid, 26); U.tutTick && U.tutTick() });
       $$("[data-egg]", r).forEach(x => x.onclick = () => { const b = NI.BI[x.dataset.egg]; if (C.spend(eggPrice(b))) { const e = C.giveEgg(b.id, "shop"); C.incubate(e); sfx("coin"); toast("Egg bought! It's in the Hatchery.", "🥚"); hud(); C.save() } else toast("Not enough coins or Amber.", "🪙") });
       $$("[data-myst]", r).forEach(x => x.onclick = () => { const rr = +x.dataset.myst; const c = [{ coins: 400 }, { coins: 2500 }, { amber: 30 }, { amber: 90 }][rr]; if (C.spend(c)) { const e = C.giveEgg(C.randomEggKey(rr), "shop"); C.incubate(e); sfx("coin"); toast("Mystery egg bought! It's in the Hatchery.", "🥚"); hud(); C.save() } else toast("Not enough coins or Amber.", "🪙") });
       $$("[data-seed]", r).forEach(x => x.onclick = () => { const p = NI.PI[x.dataset.seed]; if (C.spend(seedPrice(p))) { ST().seeds[p.id] = (ST().seeds[p.id] || 0) + 1; sfx("coin"); toast(p.n + " seed bought!", "🌰"); hud(); C.save() } else toast("Not enough coins or Amber.", "🪙") });
@@ -371,6 +373,7 @@ function shop(tab) {
     } };
   }, { tab: tab || 0 });
 }
+function eggCard(b, c, attr, nohome) { return `<button class="shopi egg r${b.r}" ${attr}="${b.id}"><span class="rbadge" style="--c:${RAR[b.r].c}">${RAR[b.r].n}</span>${S.img("egg", b.id, 64)}<b>${esc(N(b))}</b><span>${typesHtml(b)}</span><small class="ern">🪙 ${fmt(C.bugRate({ sp: b.id, lv: 1, molt: 0 }) * 60)}/hr · ⏱ ${fmtT(C.hatchSecs(b.id))}</small>${nohome ? `<small class="nohome">Needs a ${b.types.map(t => EL[t].hab).join(" or ")}</small>` : ""}<em>${costHtml(c)}</em></button>` }
 function eggPrice(b) { return b.r >= 2 ? { amber: [0, 0, 25, 80, 200][b.r] } : { coins: Math.round(RAR[b.r].price * (1 + NI.bugLevelReq(b) * .08)) } }
 function seedPrice(p) { return p.r >= 3 ? { amber: 15 } : { coins: [150, 900, 4500][p.r] } }
 U.shop = shop;

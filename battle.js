@@ -176,7 +176,7 @@ function stageInit(canvas) {
 }
 function computeLayout(w, h) {
   const asp = w / h; const port = asp < .95;
-  const L = port ? { a: [-1.0, 0, 1.6], b: [1.05, 0, -1.4], pa: [-2.0, 0, -.2], pb: [2.15, 0, -3.1], camY: 3.0, look: [0, 1.55, -.4], s: 1.3 } : { a: [-2.5, 0, .4], b: [2.5, 0, .2], pa: [-4.6, 0, -1.2], pb: [4.6, 0, -1.4], camY: 2.4, look: [0, .8, 0], s: 1.15 };
+  const L = port ? { a: [-1.0, 0, 1.6], b: [1.05, 0, -1.4], pa: [-2.3, 0, -1.0], pb: [2.3, 0, -3.9], camY: 3.0, look: [0, 1.55, -.4], s: 1.3 } : { a: [-2.5, 0, .4], b: [2.5, 0, .2], pa: [-4.6, 0, -1.2], pb: [4.6, 0, -1.4], camY: 2.4, look: [0, .8, 0], s: 1.15 };
   // fit camera distance so all four spots are visible
   cam.aspect = asp; const vf = Math.tan(cam.fov * Math.PI / 360); const needX = port ? 2.75 : 5.9; const d = Math.max(7.5, needX / (vf * asp), 3.6 / vf);
   cam.position.set(0, L.camY + d * .18, d); cam.lookAt(L.look[0], L.look[1], L.look[2]); cam.updateProjectionMatrix();
@@ -186,13 +186,12 @@ function placeUnit(side, u, enter) {
   if (units3[side]) { scene.remove(units3[side].M.root); K.dispose(units3[side].M.root) }
   const M = S.makeBug(u.key); const sc = layout.s * (u.boss ? 1.75 : 1); M.root.scale.setScalar(sc);
   const pos = new T.Vector3(...(side === 0 ? layout.a : layout.b)); M.root.position.copy(pos);
-  const face = side === 0 ? Math.PI / 2 - .55 : -Math.PI / 2 + .55; M.root.rotation.y = face;
-  M.root.traverse(x => { if (x.isMesh) x.castShadow = true });
+  const face = 0; M.face(side === 0 ? -1 : 1);
   scene.add(M.root); units3[side] = { M, u, home: pos.clone(), face, lunge: 0, hitT: -9, faint: 0, enterT: enter ? performance.now() : 0, fly: FLY.has(u.sp.ty) };
 }
 function placePlant(side, p) {
   if (plants3[side]) { scene.remove(plants3[side].root); plants3[side] = null }
-  if (!p) return; const M = S.makePlant(p.id); M.root.scale.setScalar(layout.s * .95); M.root.position.set(...(side === 0 ? layout.pa : layout.pb)); M.root.rotation.y = side === 0 ? .5 : -.5; M.root.traverse(x => { if (x.isMesh) x.castShadow = true }); scene.add(M.root); plants3[side] = M;
+  if (!p) return; const M = S.makePlant(p.id); M.root.scale.setScalar(layout.s * .8); M.root.position.set(...(side === 0 ? layout.pa : layout.pb)); M.face(side === 0 ? -1 : 1); scene.add(M.root); plants3[side] = M;
 }
 function stageLoop(ts) {
   raf = requestAnimationFrame(stageLoop); const t = ts / 1000;
@@ -326,7 +325,7 @@ async function finish(win) {
   B.sfx && B.sfx(win ? "win" : "lose");
   if (win && plants3[1]) { log("Capturing " + C.plantSpec(bt0.pB.id).n + "..."); const p = plants3[1]; const t0 = performance.now(); await new Promise(r => { const st = () => { const k = (performance.now() - t0) / 900; p.root.rotation.y += .2; p.root.position.y = k * 1.2; p.root.scale.setScalar(layout.s * 1.15 * Math.max(.01, 1 - k)); if (k < 1) requestAnimationFrame(st); else r() }; st() }); const ps = plantScreen(1) || { x: 0, y: 0 }; burst(ps.x, ps.y, "#ffe36a", 40, 5) }
   await sleep(500);
-  const res = { win, turns: bt0.turn, stats: bt0.stats, capturedPlant: win && bt0.pB ? bt0.pB.id : null, hpLeft: bt0.A.reduce((a, u) => a + u.hp, 0) / bt0.A.reduce((a, u) => a + u.maxhp, 0) };
+  const res = { win, fled: !!bt0.fled, turns: bt0.turn, stats: bt0.stats, capturedPlant: win && bt0.pB ? bt0.pB.id : null, hpLeft: bt0.A.reduce((a, u) => a + u.hp, 0) / bt0.A.reduce((a, u) => a + u.maxhp, 0) };
   const cb = bt0.onEnd; bt0.res = res; if (cb) cb(res, showResult);
 }
 function showResult(html, onClose) {
@@ -346,9 +345,9 @@ function start(cfg) {
   stageInit($("#b3d")); resizeStage();
   placeUnit(0, bt.A[0], true); placeUnit(1, bt.B[0], true); placePlant(0, cfg.plantA); placePlant(1, cfg.foePlant);
   cancelAnimationFrame(raf); raf = requestAnimationFrame(stageLoop); cancelAnimationFrame(fxRaf); fxRaf = requestAnimationFrame(fxLoop);
-  renderHud(); log(cfg.intro || (bt.B[0].boss ? bt.B[0].name + " appears!" : "Battle start! Defeat all three bugs and capture their plant."));
+  renderHud(); log(cfg.intro || (bt.B[0].boss ? bt.B[0].name + " appears!" : "Battle start! " + (bt.B.length > 1 ? "Defeat all " + ["", "", "two", "three"][bt.B.length] + " bugs" : "Defeat their bug") + (bt.pB ? " and capture their plant." : ".")));
   $("#bswap").onclick = async () => { if (busy) return; const i = await pickSwap(false); if (i >= 0) turn({ swap: i }) };
-  $("#bflee").onclick = () => { if (busy || !bt0) return; if (bt0.mode === "tutorial") return; bt0.over = true; finish(false) };
+  $("#bflee").onclick = () => { if (!bt0 || bt0.over) return; bt0.over = true; bt0.fled = true; busy = false; finish(false) };
   $("#bspeed").onclick = () => { B.fast = !B.fast; $("#bspeed").classList.toggle("on", B.fast) };
 }
 addEventListener("resize", () => { if (bt0) resizeStage() });

@@ -5,5 +5,5 @@ An island-building bug collection game set on a ranger reserve in Southern Calif
 Play: open `index.html` from any static host (GitHub Pages works). No build step.
 
 - Species and plant lists come from the Native Catch data (Field Journal / iNaturalist records); `tools/build_data.js` rebuilds `data.js`.
-- 3D models are procedural three.js toon models; all art is original.
+- Bugs, plants and eggs are painted 2D illustrations drawn in code (art2d.js) and animated on cards in the 3D scenes; the island and buildings are three.js toon models. All art is original.
 - Progress saves in the browser (localStorage).

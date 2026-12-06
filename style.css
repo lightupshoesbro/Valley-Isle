@@ -92,7 +92,7 @@ h1, h2, h3 { margin: 0; }
 
 /* placement */
 #placebar { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--safeB)); background: var(--paper); border: 3px solid #fff; border-radius: 20px; box-shadow: var(--sh); padding: 10px 16px; text-align: center; min-width: 240px; }
-#placebar p { margin: 0; font-weight: 900; font-size: 16px; }
+#placebar p { margin: 0; font-weight: 900; font-size: 16px; white-space: nowrap; }
 #placebar small { color: var(--ink2); display: block; margin-bottom: 8px; }
 #placebar .row { justify-content: center; gap: 24px; }
 #placebar .row > .btn.round { flex: none; min-width: 0; }
@@ -635,3 +635,21 @@ div.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 @media (min-width: 1100px) {
   #tut.top { left: 16px; transform: none; top: auto; bottom: 16px; width: calc(50% - 380px); min-width: 260px; flex-direction: column; align-items: flex-start; }
 }
+/* bold type pills and rarity badges */
+.tpills { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: center; vertical-align: middle; }
+.tpill { display: inline-flex; align-items: center; gap: 3px; background: var(--c); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .2px; padding: 2px 9px 2px 3px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 0 rgba(0,0,0,.18); text-shadow: 0 1px 1px rgba(0,0,0,.35); line-height: 1.2; }
+.tpill i { font-style: normal; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.28); font-size: 11px; text-shadow: none; }
+.bcard .tpill { font-size: 10px; padding: 1px 6px 1px 2px; border-width: 1.5px; }
+.bcard .tpill i { width: 14px; height: 14px; font-size: 9px; }
+.rbadge { position: absolute !important; top: 4px; left: 4px; z-index: 2 !important; background: var(--c); color: #fff; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .4px; padding: 1px 6px; border-radius: 7px; text-shadow: 0 1px 0 rgba(0,0,0,.3); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+.rtag { font-size: 12px; padding: 3px 9px; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 2px 0 rgba(0,0,0,.15); text-transform: uppercase; letter-spacing: .4px; }
+.rtag.rar4 { background: linear-gradient(90deg, #f6b73c, #ffe066, #f6b73c); color: #6b4300; text-shadow: none; }
+.statgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 8px 0; }
+.statgrid div { background: var(--paper2); border-radius: 10px; padding: 5px 8px; font-size: 12px; font-weight: 800; color: var(--ink2); display: flex; justify-content: space-between; gap: 6px; }
+.statgrid div b { color: var(--ink); font-size: 13px; }
+.shopi.egg .tpill { font-size: 10px; padding: 1px 6px 1px 2px; }
+.shopi.egg .tpill i { width: 14px; height: 14px; font-size: 9px; }
+.shopi .ern { font-size: 11px; font-weight: 900; color: #a06a00; }
+.starterhd { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg, #fff4d6, #fff); border: 2px solid #f0d58a; border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; }
+.starterhd .guide { width: 44px; height: 44px; flex: none; }
+.starterhd p { margin: 0; font-size: 13px; font-weight: 700; }
